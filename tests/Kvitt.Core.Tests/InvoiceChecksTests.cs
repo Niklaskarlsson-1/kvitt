@@ -4,8 +4,8 @@ public class InvoiceChecksTests
 {
     private static readonly Invoice Correct = Examples.Read("korrekt");
 
-    private static string[] Codes(Invoice invoice, PurchaseOrder? order = null, bool alreadyRegistered = false) =>
-        [.. InvoiceChecks.Run(invoice, order ?? Examples.Order, alreadyRegistered).Select(f => f.Code)];
+    private static string[] Codes(Invoice invoice, PurchaseOrder? order = null) =>
+        [.. InvoiceChecks.Run(invoice, order ?? Examples.Order).Select(f => f.Code)];
 
     private static Invoice WithLine(int index, Func<InvoiceLine, InvoiceLine> change) =>
         Correct with { Lines = [.. Correct.Lines.Select((line, i) => i == index ? change(line) : line)] };
@@ -23,7 +23,7 @@ public class InvoiceChecksTests
     [InlineData("fel-moms", "BR-CO-17", "Momsen på 25 % är 5 599,25 SEK, men ska vara 5 499,25 SEK.")]
     public void Wrong_sums_stop_the_invoice(string file, string code, string message)
     {
-        var finding = Assert.Single(InvoiceChecks.Run(Examples.Read(file), Examples.Order, false));
+        var finding = Assert.Single(InvoiceChecks.Run(Examples.Read(file), Examples.Order));
 
         Assert.Equal(code, finding.Code);
         // Tusental skiljs åt med hårt mellanslag.
@@ -34,7 +34,7 @@ public class InvoiceChecksTests
     [Fact]
     public void Wrong_quantity_is_a_warning_the_approver_decides_on()
     {
-        var finding = Assert.Single(InvoiceChecks.Run(Examples.Read("fel-antal"), Examples.Order, false));
+        var finding = Assert.Single(InvoiceChecks.Run(Examples.Read("fel-antal"), Examples.Order));
 
         Assert.Equal("Fakturan gäller 12 Innerdörr vit 9x21, men beställningen gäller 10.", finding.Message);
         Assert.True(InvoiceChecks.CanBeApproved([finding]));
@@ -43,7 +43,7 @@ public class InvoiceChecksTests
     [Fact]
     public void Unknown_order_is_a_warning()
     {
-        var finding = Assert.Single(InvoiceChecks.Run(Examples.Read("okand-bestallning"), null, false));
+        var finding = Assert.Single(InvoiceChecks.Run(Examples.Read("okand-bestallning"), null));
 
         Assert.Equal("Beställning B-9999 finns inte.", finding.Message);
         Assert.Equal(Severity.Warning, finding.Severity);
@@ -128,17 +128,6 @@ public class InvoiceChecksTests
 
         Assert.Empty(Codes(invoice));
         Assert.Equal(["BR-CO-14"], Codes(invoice with { VatSubtotals = [invoice.VatSubtotals[0]] }));
-    }
-
-    // ---------- Dubblett ----------
-
-    [Fact]
-    public void A_duplicate_cannot_be_approved()
-    {
-        var findings = InvoiceChecks.Run(Correct, Examples.Order, alreadyRegistered: true);
-
-        Assert.Equal("Faktura 2027-101 från Påhittade Dörrar AB finns redan.", Assert.Single(findings).Message);
-        Assert.False(InvoiceChecks.CanBeApproved(findings));
     }
 
     // ---------- Beställning ----------

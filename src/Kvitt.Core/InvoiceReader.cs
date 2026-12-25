@@ -15,6 +15,8 @@ public static class InvoiceReader
     // Långt över riktiga fakturor. Gränserna gör att uträkningarna aldrig kan bli för stora för decimal.
     private const decimal MaxAmount = 1_000_000_000_000m;
     private const decimal MinBaseQuantity = 0.0001m;
+    private const int MaxNumberLength = 100;
+    private const int MaxTextLength = 1000;
 
     private static readonly XNamespace Ubl = "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2";
     private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
@@ -37,6 +39,9 @@ public static class InvoiceReader
         if (root.Name != Ubl + "Invoice")
             throw new InvoiceFormatException("Filen är inte en e-faktura i formatet Peppol BIS Billing 3.");
 
+        var number = Text(root, "fakturanummer", Cbc + "ID");
+        if (number.Length > MaxNumberLength) throw new InvoiceFormatException("Fakturanumret är för långt.");
+
         var currency = Text(root, "fakturans valuta", Cbc + "DocumentCurrencyCode");
         var totals = Element(root, "fakturans summor", Cac + "LegalMonetaryTotal");
         var lines = root.Elements(Cac + "InvoiceLine").Select(ReadLine).ToList();
@@ -49,7 +54,7 @@ public static class InvoiceReader
 
         return new Invoice
         {
-            Number = Text(root, "fakturanummer", Cbc + "ID"),
+            Number = number,
             IssueDate = Date(Text(root, "fakturadatum", Cbc + "IssueDate")),
             DueDate = Optional(root, Cbc + "DueDate") is { } due ? Date(due) : null,
             Currency = currency,
@@ -131,8 +136,11 @@ public static class InvoiceReader
     private static XElement Element(XElement start, string what, params XName[] path) =>
         Find(start, path) ?? throw Missing(what);
 
-    private static string? Optional(XElement start, params XName[] path) =>
-        Find(start, path)?.Value.Trim() is { Length: > 0 } value ? value : null;
+    private static string? Optional(XElement start, params XName[] path)
+    {
+        if (Find(start, path)?.Value.Trim() is not { Length: > 0 } value) return null;
+        return value.Length <= MaxTextLength ? value : throw new InvoiceFormatException("En uppgift i filen är för lång.");
+    }
 
     private static string Text(XElement start, string what, params XName[] path) =>
         Optional(start, path) ?? throw Missing(what);

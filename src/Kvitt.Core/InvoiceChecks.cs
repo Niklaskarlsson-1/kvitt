@@ -13,9 +13,8 @@ public static class InvoiceChecks
 
     /// <summary>Kör alla kontroller.</summary>
     /// <param name="order">Beställningen som fakturan hänvisar till, om den finns.</param>
-    /// <param name="alreadyRegistered">Om samma faktura från samma leverantör redan finns.</param>
-    public static IReadOnlyList<Finding> Run(Invoice invoice, PurchaseOrder? order, bool alreadyRegistered) =>
-        [.. CheckTotals(invoice), .. CheckVat(invoice), .. CheckDuplicate(invoice, alreadyRegistered), .. CheckOrder(invoice, order)];
+    public static IReadOnlyList<Finding> Run(Invoice invoice, PurchaseOrder? order) =>
+        [.. CheckTotals(invoice), .. CheckVat(invoice), .. CheckOrder(invoice, order)];
 
     public static bool CanBeApproved(IEnumerable<Finding> findings) =>
         findings.All(f => f.Severity != Severity.Error);
@@ -60,12 +59,6 @@ public static class InvoiceChecks
         var total = invoice.VatSubtotals.Sum(v => v.VatAmount);
         if (invoice.Totals.Vat != Round(total))
             yield return Error("BR-CO-14", "Den totala momsen", invoice.Totals.Vat, total, invoice);
-    }
-
-    public static IEnumerable<Finding> CheckDuplicate(Invoice invoice, bool alreadyRegistered)
-    {
-        if (alreadyRegistered)
-            yield return new("KVITT-DUBBLETT", Severity.Error, $"Faktura {invoice.Number} från {invoice.Supplier.Name} finns redan.");
     }
 
     public static IEnumerable<Finding> CheckOrder(Invoice invoice, PurchaseOrder? order)
