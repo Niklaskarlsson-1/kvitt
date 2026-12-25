@@ -2,9 +2,13 @@
 
 **Betala bara för det ni beställde.** Kvitt tar emot e-fakturor, räknar efter summor och moms, jämför med beställningen och låter rätt person godkänna. Byggt i C# och .NET med React.
 
+**[Prova live på kvitt-ec11.onrender.com](https://kvitt-ec11.onrender.com)**. Första besöket kan ta upp till en minut medan servern startar.
+
+[![CI](https://github.com/Niklaskarlsson-1/kvitt/actions/workflows/ci.yml/badge.svg)](https://github.com/Niklaskarlsson-1/kvitt/actions/workflows/ci.yml)
+
 ![En faktura på tolv dörrar, där beställningen gällde tio](docs/bilder/faktura.jpg)
 
-Prova utan konto: välj en påhittad faktura, se vad som är fel och byt roll för att godkänna eller neka den.
+Du behöver inget konto: välj en påhittad faktura, se vad som är fel och byt roll för att godkänna eller neka den.
 
 | Startsida | I mobilen |
 |---|---|
