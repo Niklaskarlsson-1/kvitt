@@ -2,7 +2,7 @@
 
 Tar emot e-fakturor, kontrollerar att de stämmer och låter rätt person godkänna dem.
 
-> Under uppbyggnad. Kontrollerna, API:et och databasen är klara. Webbsidan kommer härnäst.
+> Under uppbyggnad. Allt går att köra lokalt. Publicering kommer härnäst.
 
 ## Vad som kontrolleras
 
@@ -24,16 +24,24 @@ Tre roller: en registrerar, en godkänner och en administrerar. Man kan inte god
 
 ## Teknik
 
-C# och .NET 10, ASP.NET Core, Entity Framework Core, PostgreSQL, xUnit och Testcontainers.
+C# och .NET 10, ASP.NET Core, Entity Framework Core, PostgreSQL, xUnit och Testcontainers. React, TypeScript, Vite, TanStack Query och Vitest.
 
 ## Kom igång
 
-Kräver .NET 10 och Docker.
+Kräver .NET 10, Node 22 och Docker.
 
 ```bash
 docker compose up -d                 # databasen
 dotnet run --project src/Kvitt.Api   # API:et på http://localhost:5113
-dotnet test                          # testerna, med en egen tillfällig databas
+dotnet test                          # serverns tester, med en egen tillfällig databas
 ```
 
-I `exempel/` finns fem påhittade fakturor, en korrekt och fyra med problem. Hur koden fungerar står i [Så fungerar reglerna](docs/Så%20fungerar%20reglerna.md) och [Så fungerar API och databas](docs/Så%20fungerar%20API%20och%20databas.md).
+I ett annat fönster, i mappen `client`:
+
+```bash
+npm install
+npm run dev    # webbsidan på http://localhost:5174
+npm test       # webbsidans tester
+```
+
+I `exempel/` finns fem påhittade fakturor, en korrekt och fyra med problem. Hur koden fungerar står i [Så fungerar reglerna](docs/Så%20fungerar%20reglerna.md), [Så fungerar API och databas](docs/Så%20fungerar%20API%20och%20databas.md) och [Så fungerar webbsidan](docs/Så%20fungerar%20webbsidan.md).

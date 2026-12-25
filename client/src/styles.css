@@ -1,0 +1,203 @@
+/* Skrivbordet är kallt grått och fakturan vitt papper. Blått bläck är det man kan göra, röd penna är det som är fel. */
+:root {
+  --desk: #dfe5ea;
+  --desk-line: #b4c0ca;
+  --paper: #fff;
+  --paper-line: #d5dce2;
+  --ink: #16202a;
+  --ink-soft: #46535f;
+  --blue: #1d3fb8;
+  --blue-dark: #142d86;
+  --red: #b3161b;
+  --orange: #8a4300;
+  --green: #14613c;
+  font-family: 'Public Sans Variable', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--desk);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 300px; }
+h1, h2, p, dl, dd, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2 { line-height: 1.15; font-weight: 700; text-wrap: balance; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.25rem; }
+.history h2 { font-size: 1rem; }
+a { color: var(--blue); text-underline-offset: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.6; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+[tabindex='-1']:focus { outline: none; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 1; padding: 10px 16px; background: var(--paper); }
+.skip:focus { top: 8px; }
+.loading { padding: 40px; }
+.small { font-size: 0.9rem; color: var(--ink-soft); }
+.subtitle, .lead { color: var(--ink-soft); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- Knappar och fält ---------- */
+
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 20px; border: 2px solid var(--blue); border-radius: 6px; background: var(--blue); color: #fff; font-weight: 600; text-align: center; cursor: pointer; }
+.button:hover:not(:disabled) { background: var(--blue-dark); border-color: var(--blue-dark); }
+.button.big { min-height: 54px; padding: 12px 26px; font-size: 1.1rem; }
+.button.plain { background: transparent; color: var(--blue); }
+.button.plain:hover:not(:disabled) { background: var(--blue); color: #fff; }
+.button.danger { background: var(--paper); border-color: var(--red); color: var(--red); }
+.button.danger:hover:not(:disabled) { background: var(--red); color: #fff; }
+input[type='file']:focus-visible + .button { outline: 3px solid var(--blue); outline-offset: 2px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+
+.field { display: grid; gap: 4px; font-weight: 600; align-content: start; }
+.field input, .field select, .field textarea { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #6d7a86; border-radius: 6px; background: var(--paper); font-weight: 400; }
+.error-note { padding: 10px 14px; border: 2px solid var(--red); border-radius: 6px; background: var(--paper); color: var(--red); font-weight: 600; }
+
+/* ---------- Sidhuvud ---------- */
+
+.wordmark { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; padding: 10px clamp(16px, 3vw, 36px); border-bottom: 1px solid var(--desk-line); }
+.header nav { display: flex; gap: 22px; }
+.header nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
+.header nav a:hover, .header nav a.active { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.header nav a.active { font-weight: 700; }
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-left: auto; }
+.who label { display: flex; align-items: center; gap: 8px; }
+.who select { min-height: 44px; padding: 6px 10px; border: 1px solid #6d7a86; border-radius: 6px; background: var(--paper); }
+.header .error-note { width: 100%; }
+
+/* ---------- Fakturor ---------- */
+
+.desk { padding: 28px clamp(16px, 3vw, 36px) 60px; }
+.index { display: grid; gap: 16px; align-content: start; max-width: 720px; }
+.filters { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.filters button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); }
+.filters button[aria-pressed='true'] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+.invoice-list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding: 12px 14px; border-top: 1px solid var(--desk-line); color: var(--ink); text-decoration: none; }
+.invoice-list li:last-child a { border-bottom: 1px solid var(--desk-line); }
+.invoice-list a:hover { background: #ebeff3; }
+.invoice-list a[aria-current] { background: var(--paper); }
+.supplier { font-weight: 600; overflow-wrap: anywhere; }
+.number { color: var(--ink-soft); overflow-wrap: anywhere; }
+.verdict { text-align: right; font-weight: 600; }
+.verdict.bad { color: var(--red); }
+.verdict.warn { color: var(--orange); }
+.verdict.good { color: var(--green); }
+.verdict.quiet { color: var(--ink-soft); font-weight: 400; }
+
+.upload { display: grid; gap: 12px; justify-items: start; padding-top: 12px; }
+.examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; width: 100%; }
+.examples button { display: grid; align-content: start; width: 100%; height: 100%; min-height: 64px; padding: 10px 14px; border: 1px solid var(--paper-line); border-radius: 6px; background: var(--paper); text-align: left; }
+.examples button:hover:not(:disabled) { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+.examples strong { color: var(--blue); }
+.examples span { color: var(--ink-soft); font-size: 0.95rem; }
+
+/* ---------- Fakturan ---------- */
+
+.invoice { display: grid; gap: 16px; align-content: start; max-width: 860px; min-width: 0; }
+.invoice > .subtitle { margin-top: -12px; }
+.invoice h1 { overflow-wrap: anywhere; }
+.back { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; }
+.all-good { color: var(--green); font-weight: 600; }
+
+.sheet { padding: clamp(18px, 3vw, 36px); background: var(--paper); box-shadow: 0 1px 2px rgb(22 32 42 / 0.12), 0 10px 26px rgb(22 32 42 / 0.09); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 24px; }
+.facts dt { color: var(--ink-soft); font-size: 0.9rem; }
+.facts dd { font-weight: 600; justify-self: start; }
+
+.lines { width: 100%; margin-top: 26px; border-collapse: collapse; }
+.lines th { text-align: left; font-weight: 400; overflow-wrap: anywhere; }
+.lines thead th { padding: 0 0 8px; color: var(--ink-soft); font-size: 0.9rem; }
+.lines th.num { text-align: right; }
+.lines tbody tr > * { padding: 10px 0; border-top: 1px solid var(--paper-line); vertical-align: top; }
+.lines tbody tr > * + * { padding-left: 18px; }
+.lines .marks-row > td { padding: 0 0 12px; border-top: 0; }
+.narrow { display: none; color: var(--ink-soft); }
+
+.totals { display: grid; gap: 6px; max-width: 420px; margin: 18px 0 0 auto; padding-top: 16px; border-top: 2px solid var(--ink); }
+.totals > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 18px; }
+.totals dd { display: contents; font-variant-numeric: tabular-nums; }
+.totals dd > span:first-child { justify-self: end; text-align: right; }
+.totals .mark { grid-column: 1 / -1; }
+.totals .payable { margin-top: 8px; font-size: 1.3rem; font-weight: 700; }
+.totals .payable .mark { font-size: 1rem; }
+
+/* Rödpennan: ett streck under det som är fel, och förklaringen direkt under. */
+.marked { text-decoration: underline 3px var(--red); text-underline-offset: 5px; font-weight: 700; }
+:is(tbody, .totals > div):has(.mark.warn):not(:has(.mark.bad)) .marked,
+.facts:has(+ .mark.warn) .marked { text-decoration-color: var(--orange); }
+.excerpt .marked { text-decoration-color: var(--orange); }
+.mark { display: block; font-weight: 500; line-height: 1.4; }
+.mark.bad { color: var(--red); }
+.mark.warn { color: var(--orange); }
+.facts + .mark { margin-top: 12px; }
+
+/* Beslutet ligger kvar i nederkanten medan man läser fakturan. */
+.decision { position: sticky; bottom: 0; display: grid; gap: 10px; justify-items: start; padding: 12px 0; background: var(--desk); }
+.decision form { display: grid; gap: 14px; width: 100%; max-width: 560px; }
+.decision .button { min-width: 130px; }
+.decided { position: static; padding: 14px 18px; border: 2px solid; background: var(--paper); gap: 2px; overflow-wrap: anywhere; }
+.decided.good { color: var(--green); }
+.decided.bad { color: var(--red); }
+.history { display: grid; gap: 6px; padding-top: 12px; }
+
+@media (min-width: 900px) {
+  .desk.has-invoice { display: grid; grid-template-columns: minmax(290px, 360px) minmax(0, 1fr); gap: clamp(28px, 4vw, 60px); }
+  .has-invoice .examples { grid-template-columns: 1fr; }
+  .has-invoice .examples button { min-height: 44px; }
+  .has-invoice .examples span { display: none; }
+  .back { display: none; }
+}
+
+@media (max-width: 899px) {
+  .has-invoice .index { display: none; }
+}
+
+@media (max-width: 560px) {
+  .wide { display: none; }
+  .narrow { display: block; }
+  .header { gap: 0 20px; }
+  .who { width: 100%; margin: 0; justify-content: space-between; }
+  .totals { max-width: none; }
+  .facts { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 14px; }
+}
+
+/* ---------- Beställningar och användare ---------- */
+
+.page { display: grid; gap: 14px; max-width: 1040px; padding: 28px clamp(16px, 3vw, 36px) 60px; }
+.orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px; align-items: start; margin-top: 8px; }
+.orders .lines { margin-top: 14px; }
+.form { display: grid; gap: 16px; margin-top: 28px; justify-items: start; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; width: 100%; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { padding: 0 0 6px; font-weight: 700; }
+.order-line .link { justify-self: start; align-self: end; }
+.people li { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px 20px; padding: 12px 0; border-top: 1px solid var(--desk-line); overflow-wrap: anywhere; }
+
+/* ---------- Startsidan ---------- */
+
+.start { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 100px); align-items: center; max-width: 1240px; min-height: 100dvh; margin: 0 auto; padding: 32px clamp(18px, 5vw, 64px); }
+.start-text { display: grid; gap: 18px; justify-items: start; }
+.start h1 { font-size: clamp(2.3rem, 5.2vw, 4rem); line-height: 1.04; letter-spacing: -0.025em; }
+.start-text > p:not(.wordmark, .small) { max-width: 46ch; font-size: 1.1rem; }
+.start details { width: 100%; max-width: 360px; }
+.start summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.start form { display: grid; gap: 14px; justify-items: start; padding-top: 8px; }
+.start form .field { width: 100%; }
+.start-sheet .sheet { font-size: clamp(1.1rem, 1.7vw, 1.4rem); }
+.sheet-title { margin-bottom: 18px; font-weight: 700; }
+.excerpt > div { display: flex; justify-content: space-between; gap: 20px; padding: 12px 0; border-top: 1px solid var(--paper-line); }
+.excerpt dd { font-variant-numeric: tabular-nums; }
+.excerpt .marked { font-size: 1.5em; line-height: 1; }
+.excerpt + .mark { padding-top: 12px; border-top: 1px solid var(--paper-line); }
+figcaption { margin-top: 12px; color: var(--ink-soft); font-size: 0.95rem; }
+
+@media (max-width: 820px) {
+  .start { grid-template-columns: minmax(0, 1fr); align-items: start; }
+}

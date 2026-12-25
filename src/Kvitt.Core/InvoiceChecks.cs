@@ -23,11 +23,11 @@ public static class InvoiceChecks
     {
         var totals = invoice.Totals;
 
-        foreach (var line in invoice.Lines)
+        foreach (var (index, line) in invoice.Lines.Index())
         {
             var expected = line.Quantity * line.UnitPrice / line.BaseQuantity + line.Adjustment;
             if (Math.Abs(line.Amount - expected) > LineTolerance)
-                yield return Error("PEPPOL-EN16931-R120", $"Raden \"{line.Description}\"", line.Amount, expected, invoice);
+                yield return Error("PEPPOL-EN16931-R120", $"Raden \"{line.Description}\"", line.Amount, expected, invoice, index);
         }
 
         var lines = invoice.Lines.Sum(l => l.Amount);
@@ -85,21 +85,22 @@ public static class InvoiceChecks
         }
 
         // Samma vara kan stå på flera rader. Antalet jämförs därför per vara.
-        foreach (var item in invoice.Lines.GroupBy(line => FindOrderLine(line, order)))
+        foreach (var item in invoice.Lines.Index().GroupBy(x => FindOrderLine(x.Item, order)))
         {
             if (item.Key is not { } ordered)
             {
-                foreach (var line in item)
-                    yield return Warning("KVITT-VARA", $"\"{line.Description}\" finns inte på beställningen.");
+                foreach (var (index, line) in item)
+                    yield return Warning("KVITT-VARA", $"\"{line.Description}\" finns inte på beställningen.", index);
                 continue;
             }
 
-            var quantity = item.Sum(line => line.Quantity);
+            var firstLine = item.First().Index;
+            var quantity = item.Sum(x => x.Item.Quantity);
             if (quantity != ordered.Quantity)
-                yield return Warning("KVITT-ANTAL", $"Fakturan gäller {Number(quantity)} {ordered.Description}, men beställningen gäller {Number(ordered.Quantity)}.");
+                yield return Warning("KVITT-ANTAL", $"Fakturan gäller {Number(quantity)} {ordered.Description}, men beställningen gäller {Number(ordered.Quantity)}.", firstLine);
 
-            foreach (var price in item.Select(line => line.UnitPrice / line.BaseQuantity).Distinct().Where(p => p != ordered.UnitPrice))
-                yield return Warning("KVITT-PRIS", $"{ordered.Description} kostar {Money(price, invoice)} på fakturan, men {Money(ordered.UnitPrice, invoice)} på beställningen.");
+            foreach (var price in item.Select(x => x.Item.UnitPrice / x.Item.BaseQuantity).Distinct().Where(p => p != ordered.UnitPrice))
+                yield return Warning("KVITT-PRIS", $"{ordered.Description} kostar {Money(price, invoice)} på fakturan, men {Money(ordered.UnitPrice, invoice)} på beställningen.", firstLine);
         }
     }
 
@@ -110,10 +111,10 @@ public static class InvoiceChecks
 
     private static decimal Round(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
 
-    private static Finding Error(string code, string what, decimal stated, decimal expected, Invoice invoice) =>
-        new(code, Severity.Error, $"{what} är {Money(stated, invoice)}, men ska vara {Money(expected, invoice)}.");
+    private static Finding Error(string code, string what, decimal stated, decimal expected, Invoice invoice, int? line = null) =>
+        new(code, Severity.Error, $"{what} är {Money(stated, invoice)}, men ska vara {Money(expected, invoice)}.", line);
 
-    private static Finding Warning(string code, string message) => new(code, Severity.Warning, message);
+    private static Finding Warning(string code, string message, int? line = null) => new(code, Severity.Warning, message, line);
 
     private static string Money(decimal value, Invoice invoice) => $"{value.ToString("N2", Swedish)} {invoice.Currency}";
 

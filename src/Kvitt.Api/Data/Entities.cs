@@ -101,6 +101,7 @@ public class FindingRow
     public required string Code { get; init; }
     public required Severity Severity { get; init; }
     public required string Message { get; init; }
+    public int? Line { get; init; }
 }
 
 /// <summary>En händelse i historiken. Läggs bara till, ändras aldrig.</summary>

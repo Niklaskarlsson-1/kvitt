@@ -172,6 +172,9 @@ namespace Kvitt.Api.Data.Migrations
                     b.Property<Guid>("InvoiceRecordId")
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("Line")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Message")
                         .IsRequired()
                         .HasColumnType("text");

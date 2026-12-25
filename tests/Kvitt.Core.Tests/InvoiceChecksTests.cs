@@ -37,6 +37,7 @@ public class InvoiceChecksTests
         var finding = Assert.Single(InvoiceChecks.Run(Examples.Read("fel-antal"), Examples.Order));
 
         Assert.Equal("Fakturan gäller 12 Innerdörr vit 9x21, men beställningen gäller 10.", finding.Message);
+        Assert.Equal(0, finding.Line);
         Assert.True(InvoiceChecks.CanBeApproved([finding]));
     }
 
@@ -62,6 +63,7 @@ public class InvoiceChecksTests
         };
 
         Assert.Equal(["PEPPOL-EN16931-R120"], Codes(invoice));
+        Assert.Equal(0, InvoiceChecks.Run(invoice, Examples.Order).Single().Line);
     }
 
     [Theory]

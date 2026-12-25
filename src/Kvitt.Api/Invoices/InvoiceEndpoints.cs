@@ -53,7 +53,7 @@ public static class InvoiceEndpoints
             .SingleOrDefaultAsync(i => i.Id == id);
         if (record is null) return NotFound();
 
-        Finding[] findings = [.. record.Findings.OrderBy(f => f.Position).Select(f => new Finding(f.Code, f.Severity, f.Message))];
+        Finding[] findings = [.. record.Findings.OrderBy(f => f.Position).Select(f => new Finding(f.Code, f.Severity, f.Message, f.Line))];
         var mayDecide = http.User.IsInRole(nameof(Role.Approver)) || http.User.IsInRole(nameof(Role.Admin));
         return Results.Ok(new InvoiceDetail(
             record.Id,
@@ -113,7 +113,7 @@ public static class InvoiceEndpoints
             SourceFile = file,
             RegisteredById = me.Id,
             RegisteredAt = now,
-            Findings = [.. findings.Select((f, i) => new FindingRow { Position = i, Code = f.Code, Severity = f.Severity, Message = f.Message })],
+            Findings = [.. findings.Select((f, i) => new FindingRow { Position = i, Code = f.Code, Severity = f.Severity, Message = f.Message, Line = f.Line })],
             Events = [Event(me, AuditType.Registered, null, now)],
         };
         db.Add(record);
