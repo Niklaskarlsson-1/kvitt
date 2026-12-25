@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kvitt.Core/Kvitt.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kvitt.Core.Tests/Kvitt.Core.Tests.csproj" />
+  </Folder>
+</Solution>
