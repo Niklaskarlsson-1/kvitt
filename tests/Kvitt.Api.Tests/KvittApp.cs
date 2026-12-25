@@ -30,6 +30,7 @@ public class KvittApp : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Kvitt", _database.GetConnectionString());
         builder.UseSetting("SignInsPerMinute", "1000");
+        builder.UseWebRoot(Path.Combine(AppContext.BaseDirectory, "webbsida"));
         builder.ConfigureServices(services => services.AddSingleton<TimeProvider>(Time));
     }
 

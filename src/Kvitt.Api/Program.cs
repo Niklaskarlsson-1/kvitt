@@ -4,17 +4,22 @@ using Kvitt.Api.Auth;
 using Kvitt.Api.Data;
 using Kvitt.Api.Invoices;
 using Kvitt.Api.Orders;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 services.AddDbContext<KvittDb>((provider, options) =>
-    options.UseNpgsql(provider.GetRequiredService<IConfiguration>().GetConnectionString("Kvitt")));
+    options.UseNpgsql(provider.GetRequiredService<IConfiguration>().GetDatabase()));
 services.AddSingleton(TimeProvider.System);
 services.AddHttpContextAccessor();
 services.AddScoped<ICurrentUser, CurrentUser>();
+
+// Nycklarna som skyddar kakan sparas i databasen. Då är man fortfarande inloggad när servern har startat om.
+services.AddDataProtection().SetApplicationName("Kvitt").PersistKeysToDbContext<KvittDb>();
 
 services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
 services.AddIdentityCore<AppUser>(options =>
@@ -53,6 +58,8 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseSecurityHeaders();
+app.UseWebPage();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
@@ -64,6 +71,8 @@ api.MapAuth();
 api.MapDemo();
 api.MapInvoices();
 api.MapOrders();
+api.MapFallback(() => Results.NotFound());
+app.MapWebPage();
 
 await using (var scope = app.Services.CreateAsyncScope())
     await scope.ServiceProvider.GetRequiredService<KvittDb>().Database.MigrateAsync();

@@ -1,0 +1,17 @@
+# Render Blueprint: beskriver hur Render bygger och startar Kvitt.
+services:
+  - type: web
+    name: kvitt
+    runtime: docker
+    # Samma region som databasen hos Neon (Frankfurt).
+    region: frankfurt
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        # Adressen fylls i på Render och ligger aldrig i koden.
+        sync: false
+      # Besökarens adress, satt av Cloudflare som ligger framför Render. Används för att begränsa inloggningsförsök.
+      - key: ClientIpHeader
+        value: CF-Connecting-IP

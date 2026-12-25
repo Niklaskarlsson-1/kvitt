@@ -56,3 +56,10 @@ Varje besökare får ett eget exempelföretag med tre personer och kan byta mell
 1. Var kontrolleras det att en faktura med fel summa inte kan godkännas?
 2. Varför kan en nekad faktura laddas upp igen med samma nummer?
 3. Varför kör testerna mot en riktig PostgreSQL och inte en låtsasdatabas?
+
+## Vad är annorlunda i drift?
+
+- **Ett paket.** `Dockerfile` bygger webbsidan och servern till en image. Servern skickar ut både webbsidan och API:et, så de har samma adress.
+- **Inloggningen överlever en omstart.** Kakan skyddas av nycklar. De sparas i databasen, annars skulle alla loggas ut varje gång Render startar om servern.
+- **Begränsning per besökare.** På Render kommer alla anrop från Renders egen adress. Besökarens riktiga adress läses därför ur ett sidhuvud, men bara när `ClientIpHeader` är satt. Annars kan vem som helst hitta på en adress.
+- **Skyddande rubriker.** `WebPage.cs` säger åt webbläsaren att bara köra sidans egna filer och att aldrig spara svar från API:et.

@@ -1,16 +1,18 @@
 using Kvitt.Api.Auth;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace Kvitt.Api.Data;
 
-public class KvittDb(DbContextOptions<KvittDb> options, ICurrentUser user) : IdentityUserContext<AppUser, Guid>(options)
+public class KvittDb(DbContextOptions<KvittDb> options, ICurrentUser user) : IdentityUserContext<AppUser, Guid>(options), IDataProtectionKeyContext
 {
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<InvoiceRecord> Invoices => Set<InvoiceRecord>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     // Läses varje gång en fråga körs, så filtren nedan följer den som är inloggad.
     private Guid CompanyId => user.CompanyId;

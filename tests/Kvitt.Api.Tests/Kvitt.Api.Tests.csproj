@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <None Include="..\..\exempel\*.xml" LinkBase="exempel" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="webbsida\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
